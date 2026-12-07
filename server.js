@@ -44,6 +44,10 @@ app.post('/lesson', async (request, response)=> {
 
 })
 
+app.get("/healthcheck", (request, response) =>  {
+    response.send("Server is up and running!")
+})
+
 app.use((req, res) => {
     res.status(404).json({ error: "Route not found" })
 })
