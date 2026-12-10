@@ -11,7 +11,7 @@ const uri = process.env.MONGODB_PREFIX +
 const client = new MongoClient(uri);
 const db = client.db("fullstack")
 
-const LESSONS = "lesson"
+const LESSONS = "lessons"
 const ORDERS = "orders"
 const TEACHERS = "teachers"
 
@@ -46,14 +46,12 @@ app.use(morgan("dev"))
 
 
 
-app.get('/lesson', async (request, response) => {
-    let collection = await db.collection('lesson');
-    let results = await collection.find({}).toArray();
-    console.log('Results', results);
-    response.send(results)
+app.get("/lessons", async (request, response) => {
+   const lessons = await db.collection(LESSONS).find({}).toArray()
+   response.json(lessons)
 })
 
-app.post('/lesson', async (request, response)=> {
+app.post('/lessons', async (request, response)=> {
 
 })
 
