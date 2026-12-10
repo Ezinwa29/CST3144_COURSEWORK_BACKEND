@@ -55,6 +55,19 @@ app.post('/lessons', async (request, response)=> {
 
 })
 
+app.post("/orders", async (request, response) => {
+    const { name, phone, lessonIDs, spaces } = request.body
+
+    if (!name || !phone || !Array.isArray(lessonIDs) || lessonIDs.length === 0) {
+        return response.status(400)
+          .json({ error: "name, phone and lessonIDs are required" })
+    }
+
+    const order = { name, phone, lessonIDs, spaces: Number(spaces) }
+    const result = await db.collection(ORDERS).insertOne(order)
+    response.status(201).json(result)
+})
+
 app.get("/healthcheck", (request, response) =>  {
     response.send("Server is up and running!")
 })
