@@ -16,21 +16,6 @@ const ORDERS = "orders"
 const TEACHERS = "teachers"
 
 
-async function start() {
-    await client.connect()
-    console.log("Connected to MongoDB Atlas")
-    // app.listen(PORT, () => console.log("Server running on port " + PORT))
-    const server = app.listen(PORT, ()=> {
-
-        const { address, port } = server.address();
-        const host = address === '::' || address === '0.0.0.0' ? 'localhost' : address;
-        console.log(`Server running at http://${host}:${port}`);
-    })
-}
-start()
-
-
-
 const app = express()
 const PORT = process.env.PORT || 3000
 const hideId = { projection: { _id: 0 } }
@@ -105,14 +90,26 @@ app.get("/healthcheck", (request, response) =>  {
     response.send("Server is up and running!")
 })
 
-app.use((req, res) => {
-    res.status(404).json({ error: "Route not found" })
+app.use((request, response) => {
+    response.status(404).json({ error: "Route not found" })
 })
 
-app.use((err, req, res, next) => {
+app.use((err, request, response, next) => {
     console.error(err)
     res.status(500).json({ error: "Server error" })
 })
+
+async function start() {
+    try {
+        await client.connect()
+        console.log("Connected to MongoDB Atlas")
+        app.listen(PORT, () => console.log("Server running on port " + PORT))
+    } catch (err) {
+        console.error("Could not connect to MongoDB:", err.message)
+        process.exit(1)
+    }
+}
+start()
 
 
 
