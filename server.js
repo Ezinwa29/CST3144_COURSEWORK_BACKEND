@@ -82,6 +82,25 @@ app.put("/lessons/:id", async (request, response) => {
     response.json(result)
 })
 
+app.get("/teachers", async (request, response) => {
+    const teachers = await db.collection(TEACHERS).find({}).toArray()
+    response.json(teachers)
+})
+
+app.get("/teachers/:id/lessons", async (request, response) => {
+    const id = request.params.id
+    if (!isValid(id)) {
+        return response.status(404).json({ error: "Teacher not found" })
+    }
+
+    const ids = (teacher.lessonIDs || [])
+         .filter(isValidId)
+         .map(lessonId => newObjectId(lessonId))
+    const lessons = await db.collection(LESSONS)
+          .find({ _id: { $in: ids } }).toArray()
+    response.json(lessons)
+})
+
 app.get("/healthcheck", (request, response) =>  {
     response.send("Server is up and running!")
 })
