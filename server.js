@@ -68,6 +68,20 @@ app.post("/orders", async (request, response) => {
     response.status(201).json(result)
 })
 
+app.put("/lessons/:id", async (request, response) => {
+    const id = request.params.id
+    if (!isValid(id)) {
+        return response.status(400).json({ error: "Invalid lesson id" })
+    }
+    const query = { _id: newObjectId(id) }
+    const result = await db.collection(LESSONS)
+        .updateOne(query, { $set: request.body })
+    if (result.matchedCount === 0) {
+        return response.status(404).json({ error: "Lesson not found" })
+    }
+    response.json(result)
+})
+
 app.get("/healthcheck", (request, response) =>  {
     response.send("Server is up and running!")
 })
