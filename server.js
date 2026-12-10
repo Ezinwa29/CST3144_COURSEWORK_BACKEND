@@ -1,6 +1,7 @@
 const express = require("express")
 const cors = require("cors")
 const path = require("path")
+const morgan = require("morgan")
 require('dotenv').config({ path: "./config.env" })
 const { MongoClient, ObjectId } = require("mongodb");
 const uri = process.env.MONGODB_PREFIX +
@@ -9,6 +10,10 @@ const uri = process.env.MONGODB_PREFIX +
     process.env.MONGODB_URL;
 const client = new MongoClient(uri);
 const db = client.db("fullstack")
+
+const LESSONS = "lesson"
+const ORDERS = "orders"
+const TEACHERS = "teachers"
 
 
 async function start() {
@@ -32,6 +37,9 @@ const hideId = { projection: { _id: 0 } }
 
 app.use(cors())
 app.use(express.json())
+app.use(morgan("dev"))
+
+
 
 app.get('/lesson', async (request, response) => {
     let collection = await db.collection('lesson');
