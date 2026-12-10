@@ -34,6 +34,11 @@ start()
 const app = express()
 const PORT = process.env.PORT || 3000
 const hideId = { projection: { _id: 0 } }
+const imagePath = path.resolve(__dirname, "images")
+app.use("/images", express.static(imagePath))
+app.use("/images", (request, response) => {
+    response.status(404).send("Image not found")
+})
 
 app.use(cors())
 app.use(express.json())
