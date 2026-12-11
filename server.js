@@ -18,8 +18,6 @@ const TEACHERS = "teachers"
 
 const app = express()
 const PORT = process.env.PORT || 3000
-const hideId = { projection: { _id: 0 } }
-
 
 app.use(cors())
 app.use(express.json())
@@ -56,9 +54,15 @@ app.put("/lessons/:id", async (request, response) => {
     if (!isValidId(id)) {
         return response.status(400).json({ error: "Invalid lesson id" })
     }
+
+    const space = Number(request.body.space)
+    if (!Number.isInteger(space) || space < 0) {
+        return response.status(400).json({ error: "space must be a whole number 0 or more" })
+    }
+    
     const query = { _id: new ObjectId(id) }
     const result = await db.collection(LESSONS)
-        .updateOne(query, { $set: request.body })
+        .updateOne(query, { $set: { space } })
     if (result.matchedCount === 0) {
         return response.status(404).json({ error: "Lesson not found" })
     }
@@ -73,7 +77,7 @@ app.get("/teachers", async (request, response) => {
 app.get("/teachers/:id/lessons", async (request, response) => {
     const id = request.params.id
     if (!isValidId(id)) {
-        return response.status(404).json({ error: "Invalid teacher id" })
+        return response.status(400).json({ error: "Invalid teacher id" })
     }
 
     const teacher = await db.collection(TEACHERS)
