@@ -29,7 +29,7 @@ app.use(cors())
 app.use(express.json())
 app.use(morgan("dev"))
 
-
+function isValidId(id) { return ObjectId.isValid(id) && String(new ObjectId(id)) === id }
 
 app.get("/lessons", async (request, response) => {
    const lessons = await db.collection(LESSONS).find({}).toArray()
@@ -96,7 +96,7 @@ app.use((request, response) => {
 
 app.use((err, request, response, next) => {
     console.error(err)
-    res.status(500).json({ error: "Server error" })
+    response.status(500).json({ error: "Server error" })
 })
 
 async function start() {
