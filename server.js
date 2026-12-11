@@ -19,25 +19,23 @@ const TEACHERS = "teachers"
 const app = express()
 const PORT = process.env.PORT || 3000
 const hideId = { projection: { _id: 0 } }
+
+
+app.use(cors())
+app.use(express.json())
+app.use(morgan("dev"))
+
 const imagePath = path.resolve(__dirname, "images")
 app.use("/images", express.static(imagePath))
 app.use("/images", (request, response) => {
     response.status(404).send("Image not found")
 })
 
-app.use(cors())
-app.use(express.json())
-app.use(morgan("dev"))
-
 function isValidId(id) { return ObjectId.isValid(id) && String(new ObjectId(id)) === id }
 
 app.get("/lessons", async (request, response) => {
    const lessons = await db.collection(LESSONS).find({}).toArray()
    response.json(lessons)
-})
-
-app.post('/lessons', async (request, response)=> {
-
 })
 
 app.post("/orders", async (request, response) => {
@@ -55,10 +53,10 @@ app.post("/orders", async (request, response) => {
 
 app.put("/lessons/:id", async (request, response) => {
     const id = request.params.id
-    if (!isValid(id)) {
+    if (!isValidId(id)) {
         return response.status(400).json({ error: "Invalid lesson id" })
     }
-    const query = { _id: newObjectId(id) }
+    const query = { _id: new ObjectId(id) }
     const result = await db.collection(LESSONS)
         .updateOne(query, { $set: request.body })
     if (result.matchedCount === 0) {
@@ -74,15 +72,18 @@ app.get("/teachers", async (request, response) => {
 
 app.get("/teachers/:id/lessons", async (request, response) => {
     const id = request.params.id
-    if (!isValid(id)) {
+    if (!isValidId(id)) {
+        return response.status(404).json({ error: "Invalid teacher id" })
+    }
+
+    const teacher = await db.collection(TEACHERS)
+        .findOne({ _id: new ObjectId(id) })
+    if (!teacher) {
         return response.status(404).json({ error: "Teacher not found" })
     }
 
-    const ids = (teacher.lessonIDs || [])
-         .filter(isValidId)
-         .map(lessonId => newObjectId(lessonId))
-    const lessons = await db.collection(LESSONS)
-          .find({ _id: { $in: ids } }).toArray()
+   const lessons = await db.collection(LESSONS)
+    .find({ id: { $in: teacher.lessonIDs || [] } }).toArray()
     response.json(lessons)
 })
 
